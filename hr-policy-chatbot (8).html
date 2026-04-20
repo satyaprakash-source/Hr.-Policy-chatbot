@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HR Pulse — Policy Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0a0c10; --surface:#111318; --surface2:#181c24;
+    --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+    --accent:#e8ff47; --accent2:#47ffd4; --accent3:#ff6b6b;
+    --text:#f0f2f5; --muted:#7a8299;
+    --bubble-ai:#151920; --bubble-user:#1e2a1a;
+    --glow:rgba(232,255,71,0.18); --glow2:rgba(71,255,212,0.12);
+    --font-head:'Syne',sans-serif; --font-body:'DM Sans',sans-serif;
+    --sidebar-w:260px;
+  }
+  html,body { height:100%; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:15px; overflow:hidden; }
+  .app { display:grid; grid-template-columns:var(--sidebar-w) 1fr; height:100vh; position:relative; overflow:hidden; }
+  .orb { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; animation:drift 14s ease-in-out infinite alternate; }
+  .orb1 { width:500px;height:500px;background:var(--glow);top:-200px;left:-100px; }
+  .orb2 { width:400px;height:400px;background:var(--glow2);bottom:-150px;right:200px;animation-delay:-6s; }
+  .orb3 { width:300px;height:300px;background:rgba(255,107,107,0.08);top:50%;right:-80px;animation-delay:-3s; }
+  @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,20px) scale(1.08)} }
+  .sidebar { grid-column:1; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:28px 20px; gap:24px; position:relative; z-index:10; }
+  .logo { display:flex; align-items:center; gap:10px; padding-bottom:20px; border-bottom:1px solid var(--border); }
+  .logo-icon { width:38px;height:38px;background:var(--accent);border-radius:10px;display:grid;place-items:center;flex-shrink:0; }
+  .logo-icon svg { width:20px;height:20px;color:#0a0c10; }
+  .logo-text { font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:-0.5px;line-height:1.1; }
+  .logo-text span { color:var(--accent); }
+  .logo-sub { font-size:10px;color:var(--muted);font-weight:300;letter-spacing:1.5px;text-transform:uppercase; }
+  .section-label { font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:500; }
+  .quick-topics { display:flex;flex-direction:column;gap:6px; }
+  .topic-btn { display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all 0.2s;text-align:left;position:relative;overflow:hidden; }
+  .topic-btn::before { content:'';position:absolute;inset:0;background:var(--accent);opacity:0;transition:opacity 0.2s;border-radius:inherit; }
+  .topic-btn:hover { color:var(--text);border-color:var(--border2); }
+  .topic-btn:hover::before { opacity:0.05; }
+  .topic-btn .icon { font-size:16px;z-index:1;flex-shrink:0; }
+  .topic-btn span { z-index:1; }
+  .status-card { margin-top:auto;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface2); }
+  .status-row { display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted); }
+  .status-dot { width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse-dot 2s infinite;flex-shrink:0; }
+  @keyframes pulse-dot { 0%,100%{opacity:1}50%{opacity:0.4} }
+  .status-card .model-name { font-family:var(--font-head);font-size:13px;color:var(--text);font-weight:600;margin-top:6px; }
+  .main { grid-column:2;display:flex;flex-direction:column;height:100vh;position:relative;z-index:5; }
+  .chat-header { display:flex;align-items:center;justify-content:space-between;padding:22px 32px 18px;border-bottom:1px solid var(--border);flex-shrink:0; }
+  .chat-title { font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:-0.5px; }
+  .chat-title .highlight { color:var(--accent);position:relative; }
+  .chat-title .highlight::after { content:'';position:absolute;bottom:2px;left:0;right:0;height:2px;background:var(--accent);border-radius:2px;opacity:0.4; }
+  .header-right { display:flex;align-items:center;gap:12px; }
+  .clear-btn { display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--font-body);font-size:12px;cursor:pointer;transition:all 0.2s; }
+  .clear-btn:hover { border-color:var(--accent3);color:var(--accent3); }
+  .session-badge { padding:6px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--muted);font-family:monospace; }
+  .config-btn { width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:all 0.2s; }
+  .config-btn:hover { border-color:var(--accent);color:var(--accent); }
+  .config-btn svg { width:16px;height:16px; }
+  .messages { flex:1;overflow-y:auto;padding:28px 32px;display:flex;flex-direction:column;gap:20px;scroll-behavior:smooth; }
+  .messages::-webkit-scrollbar { width:4px; }
+  .messages::-webkit-scrollbar-thumb { background:var(--border2);border-radius:4px; }
+  .welcome { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:40px;animation:fadeUp 0.6s ease both; }
+  .welcome-icon { width:80px;height:80px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:24px;display:grid;place-items:center;font-size:36px;box-shadow:0 0 60px var(--glow);animation:float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+  .welcome h2 { font-family:var(--font-head);font-size:28px;font-weight:800;letter-spacing:-0.5px;line-height:1.2; }
+  .welcome h2 em { font-style:normal;color:var(--accent); }
+  .welcome p { color:var(--muted);max-width:380px;line-height:1.6;font-weight:300; }
+  .welcome-chips { display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:500px; }
+  .chip { padding:9px 16px;border-radius:100px;border:1px solid var(--border2);background:var(--surface);font-size:13px;color:var(--text);cursor:pointer;transition:all 0.2s;font-family:var(--font-body); }
+  .chip:hover { border-color:var(--accent);color:var(--accent);box-shadow:0 0 20px var(--glow);transform:translateY(-2px); }
+  .msg-row { display:flex;gap:12px;align-items:flex-start;animation:fadeUp 0.35s ease both; }
+  .msg-row.user { flex-direction:row-reverse; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)} }
+  .avatar { width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex-shrink:0;margin-top:2px; }
+  .avatar.ai { background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+  .avatar.usr { background:var(--surface2);border:1px solid var(--border2); }
+  .bubble { max-width:68%;padding:14px 18px;border-radius:16px;line-height:1.65;font-size:14px;word-break:break-word; }
+  .bubble.ai { background:var(--bubble-ai);border:1px solid var(--border);border-top-left-radius:4px;color:var(--text); }
+  .bubble.user { background:var(--bubble-user);border:1px solid rgba(232,255,71,0.15);border-top-right-radius:4px;color:var(--text); }
+  .bubble.error { background:rgba(255,107,107,0.07);border-color:rgba(255,107,107,0.25);color:#ffb3b3; }
+  .bubble-meta { font-size:10px;color:var(--muted);margin-top:6px; }
+  .msg-row.user .bubble-meta { text-align:right; }
+  .typing-indicator { display:flex;align-items:center;gap:5px;padding:14px 18px;background:var(--bubble-ai);border:1px solid var(--border);border-radius:16px;border-top-left-radius:4px;width:fit-content; }
+  .typing-dot { width:7px;height:7px;border-radius:50%;background:var(--accent);animation:typingBounce 1.2s infinite; }
+  .typing-dot:nth-child(2){animation-delay:0.2s;background:var(--accent2)}
+  .typing-dot:nth-child(3){animation-delay:0.4s;background:var(--accent3)}
+  @keyframes typingBounce { 0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-6px);opacity:1} }
+  .input-area { padding:20px 32px 28px;flex-shrink:0; }
+  .input-bar { display:flex;align-items:flex-end;gap:10px;background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:10px 10px 10px 20px;transition:border-color 0.2s,box-shadow 0.2s; }
+  .input-bar:focus-within { border-color:rgba(232,255,71,0.35);box-shadow:0 0 0 3px rgba(232,255,71,0.06); }
+  .input-bar textarea { flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:14.5px;line-height:1.5;resize:none;max-height:140px;padding:4px 0; }
+  .input-bar textarea::placeholder { color:var(--muted); }
+  .send-btn { width:44px;height:44px;border-radius:14px;background:var(--accent);border:none;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:all 0.2s;color:#0a0c10; }
+  .send-btn:hover:not(:disabled) { background:var(--accent2);transform:scale(1.05);box-shadow:0 0 20px var(--glow); }
+  .send-btn:disabled { opacity:0.35;cursor:not-allowed; }
+  .send-btn svg { width:18px;height:18px; }
+  .input-hint { text-align:center;font-size:11px;color:var(--muted);margin-top:10px; }
+  /* Modal */
+  .modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(14px);z-index:100;display:flex;align-items:center;justify-content:center; }
+  .modal-overlay.hidden { display:none; }
+  .modal { background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:36px;width:500px;max-width:95vw;box-shadow:0 40px 100px rgba(0,0,0,0.5);animation:slideUp 0.3s ease; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)} }
+  .modal h2 { font-family:var(--font-head);font-size:22px;font-weight:800;margin-bottom:6px; }
+  .modal h2 span { color:var(--accent); }
+  .modal-desc { color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:18px; }
+  .field-label { font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-weight:500; }
+  .modal input { width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:13px 16px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;transition:border-color 0.2s;margin-bottom:16px; }
+  .modal input:focus { border-color:var(--accent); }
+  .fix-box { background:rgba(232,255,71,0.04);border:1px solid rgba(232,255,71,0.18);border-radius:14px;padding:16px 18px;margin-bottom:20px; }
+  .fix-box-title { font-size:12px;font-weight:700;color:var(--accent);margin-bottom:12px; }
+  .fix-step { display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;font-size:12.5px;color:var(--muted);line-height:1.55; }
+  .fix-step:last-child { margin-bottom:0; }
+  .fix-num { min-width:20px;height:20px;border-radius:6px;background:rgba(232,255,71,0.12);color:var(--accent);font-size:10px;font-weight:700;display:grid;place-items:center;flex-shrink:0;margin-top:2px; }
+  .fix-step code { background:rgba(255,255,255,0.08);padding:1px 6px;border-radius:4px;color:var(--accent2);font-size:11px;font-family:monospace; }
+  .fix-step strong { color:var(--text); }
+  .modal-actions { display:flex;gap:10px;justify-content:flex-end; }
+  .btn-primary { padding:11px 24px;border-radius:12px;background:var(--accent);border:none;color:#0a0c10;font-family:var(--font-head);font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s; }
+  .btn-primary:hover { background:var(--accent2); }
+  .btn-secondary { padding:11px 20px;border-radius:12px;background:transparent;border:1px solid var(--border2);color:var(--muted);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all 0.2s; }
+  .btn-secondary:hover { color:var(--text);border-color:var(--text); }
+  @media(max-width:700px){
+    .app{grid-template-columns:1fr}
+    .sidebar{display:none}
+    .main{grid-column:1}
+    .messages{padding:20px 16px}
+    .input-area{padding:12px 16px 20px}
+    .chat-header{padding:16px 16px 14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="configModal">
+  <div class="modal">
+    <h2>Configure <span>Webhook</span></h2>
+    <p class="modal-desc">Your production webhook URL is pre-filled. Only change it if needed.</p>
+    <div class="field-label">Full Webhook URL</div>
+    <input type="text" id="webhookInput" placeholder="https://your-n8n.app.n8n.cloud/webhook/..." />
+    <div class="fix-box">
+      <div class="fix-box-title">⚠️ Still getting CORS / "Failed to fetch"? Fix in n8n:</div>
+      <div class="fix-step"><div class="fix-num">1</div><span>Open <strong>Webhook node</strong> → change <strong>HTTP Method</strong> to <code>POST</code></span></div>
+      <div class="fix-step"><div class="fix-num">2</div><span>Click <strong>"Add option"</strong> → select <strong>Allowed Origins (CORS)</strong> → enter <code>*</code></span></div>
+      <div class="fix-step"><div class="fix-num">3</div><span>Make sure the workflow is <strong>Active</strong> (green toggle, top-right of n8n)</span></div>
+      <div class="fix-step"><div class="fix-num">4</div><span>Use the <strong>Production URL</strong> tab in the webhook node (not Test URL)</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveConfig()">Save & Connect →</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">HR <span>Pulse</span></div>
+        <div class="logo-sub">Policy Assistant</div>
+      </div>
+    </div>
+    <div class="section-label">Quick Topics</div>
+    <div class="quick-topics">
+      <button class="topic-btn" onclick="sendQuick('What is the leave policy?')"><span class="icon">🏖️</span><span>Leave Policy</span></button>
+      <button class="topic-btn" onclick="sendQuick('What are the working hours?')"><span class="icon">🕐</span><span>Working Hours</span></button>
+      <button class="topic-btn" onclick="sendQuick('What is the attendance policy?')"><span class="icon">📋</span><span>Attendance</span></button>
+      <button class="topic-btn" onclick="sendQuick('What is the code of conduct?')"><span class="icon">⚖️</span><span>Code of Conduct</span></button>
+      <button class="topic-btn" onclick="sendQuick('What is the remote work policy?')"><span class="icon">🏠</span><span>Remote Work</span></button>
+      <button class="topic-btn" onclick="sendQuick('What is the performance review process?')"><span class="icon">📈</span><span>Performance Review</span></button>
+      <button class="topic-btn" onclick="sendQuick('What are the disciplinary actions?')"><span class="icon">🚨</span><span>Disciplinary Actions</span></button>
+      <button class="topic-btn" onclick="sendQuick('What is the resignation notice period?')"><span class="icon">📝</span><span>Resignation Policy</span></button>
+    </div>
+    <div class="status-card">
+      <div class="status-row"><div class="status-dot"></div>Agent Online</div>
+      <div class="model-name" id="modelLabel">GPT-4 Mini · n8n Agent</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="chat-header">
+      <div class="chat-title">HR <span class="highlight">Policy</span> Assistant</div>
+      <div class="header-right">
+        <div class="session-badge" id="sessionDisplay">session: —</div>
+        <button class="clear-btn" onclick="clearChat()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+          Clear
+        </button>
+        <button class="config-btn" onclick="openConfig()" title="Configure Webhook">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93a10 10 0 0 0-14.14 0"/><path d="M4.93 19.07a10 10 0 0 0 14.14 0"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">📋</div>
+        <div>
+          <h2>Ask me anything about your<br><em>HR Policies</em></h2>
+          <p>Connected to your live HR policy database via n8n. Instant answers on leave, conduct, attendance, and more.</p>
+        </div>
+        <div class="welcome-chips">
+          <div class="chip" onclick="sendQuick('What is the annual leave entitlement?')">Annual Leave?</div>
+          <div class="chip" onclick="sendQuick('What is the dress code policy?')">Dress Code?</div>
+          <div class="chip" onclick="sendQuick('How does the bonus policy work?')">Bonus Policy?</div>
+          <div class="chip" onclick="sendQuick('What are the WFH rules?')">WFH Rules?</div>
+          <div class="chip" onclick="sendQuick('What is the sick leave policy?')">Sick Leave?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-bar">
+        <textarea id="msgInput" placeholder="Ask about any HR policy…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">
+        Press <kbd style="background:var(--surface2);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-size:10px;">Enter</kbd> to send ·
+        <kbd style="background:var(--surface2);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-size:10px;">Shift+Enter</kbd> for new line
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ─── Your production webhook URL (pre-filled from your n8n) ──────────────
+  const DEFAULT_URL = 'https://sangalatishay2005.app.n8n.cloud/webhook/hr-policy-assistant';
+  // Auto-clear any previously cached old webhook URLs
+  ['b6f61409-59f8-4e8f-8347-83a375fe30c0','78873c56-3b49-444c-bfcd-1eb2e3d5961b'].forEach(old => {
+    const cached = localStorage.getItem('hr_webhook_url') || '';
+    if (cached.includes(old)) localStorage.removeItem('hr_webhook_url');
+  });
+  let webhookURL = localStorage.getItem('hr_webhook_url') || DEFAULT_URL;
+  const sessionId = 'session_' + Math.random().toString(36).slice(2, 9);
+  let isLoading = false;
+
+  document.getElementById('sessionDisplay').textContent = 'session: ' + sessionId.slice(-6);
+
+  // ─── Modal ────────────────────────────────────────────────────────────────
+  function openConfig() {
+    document.getElementById('webhookInput').value = webhookURL;
+    document.getElementById('configModal').classList.remove('hidden');
+  }
+  function closeModal() {
+    document.getElementById('configModal').classList.add('hidden');
+  }
+  function saveConfig() {
+    const val = document.getElementById('webhookInput').value.trim().replace(/\/$/, '');
+    if (!val) { alert('Please enter a valid webhook URL.'); return; }
+    webhookURL = val;
+    localStorage.setItem('hr_webhook_url', val);
+    closeModal();
+  }
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+  function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 140) + 'px'; }
+  function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+  function getTime() { return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+  function hideWelcome() { const w = document.getElementById('welcomeScreen'); if (w) w.remove(); }
+
+  function formatText(text) {
+    return text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g,'<em>$1</em>')
+      .replace(/`([^`]+)`/g,'<code style="background:rgba(255,255,255,0.09);padding:1px 6px;border-radius:4px;font-size:12px;font-family:monospace;color:var(--accent2)">$1</code>')
+      .replace(/\n/g,'<br>');
+  }
+
+  function addMessage(role, text, isError = false) {
+    hideWelcome();
+    const msgs = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = 'msg-row' + (role === 'user' ? ' user' : '');
+    const bubClass = isError ? 'bubble error' : ('bubble ' + (role === 'user' ? 'user' : 'ai'));
+    row.innerHTML = `
+      <div class="avatar ${role === 'user' ? 'usr' : 'ai'}">${role === 'user' ? '👤' : '🤖'}</div>
+      <div>
+        <div class="${bubClass}">${formatText(text)}</div>
+        <div class="bubble-meta">${getTime()}</div>
+      </div>`;
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function addTyping() {
+    hideWelcome();
+    const msgs = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = 'msg-row'; row.id = 'typingRow';
+    row.innerHTML = `<div class="avatar ai">🤖</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function removeTyping() { const el = document.getElementById('typingRow'); if (el) el.remove(); }
+
+  // ─── Send ─────────────────────────────────────────────────────────────────
+  async function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+    input.value = ''; input.style.height = 'auto';
+    addMessage('user', text);
+    await callAgent(text);
+  }
+  function sendQuick(msg) { if (isLoading) return; addMessage('user', msg); callAgent(msg); }
+
+  // ─── Core fetch — tries POST first, then GET fallback ────────────────────
+  async function callAgent(userText) {
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+    addTyping();
+
+    let response = null;
+    let corsBlocked = false;
+
+    // Try 1: POST (correct method — change your n8n webhook to POST)
+    try {
+      response = await fetch(webhookURL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ chatInput: userText, sessionId })
+      });
+    } catch (e) {
+      console.warn('POST failed:', e.message);
+      corsBlocked = true;
+    }
+
+    // Try 2: GET fallback (if n8n method is still set to GET)
+    if (corsBlocked || (response && response.status === 405)) {
+      corsBlocked = false;
+      try {
+        const qs = new URLSearchParams({ chatInput: userText, sessionId });
+        response = await fetch(`${webhookURL}?${qs}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+      } catch (e2) {
+        console.warn('GET also failed:', e2.message);
+        corsBlocked = true;
+      }
+    }
+
+    removeTyping();
+
+    if (corsBlocked || !response) {
+      addMessage('ai',
+        `❌ **CORS Error — Connection Blocked**\n\n` +
+        `Your browser is blocking the request. Fix it in n8n:\n\n` +
+        `**Step 1** — Open your **Webhook node** in n8n\n` +
+        `**Step 2** — Change **HTTP Method** from \`GET\` → \`POST\`\n` +
+        `**Step 3** — Click **"Add option"** → **Allowed Origins (CORS)** → set to \`*\`\n` +
+        `**Step 4** — Activate the workflow (green toggle, top-right)\n` +
+        `**Step 5** — Use the **Production URL** tab (not Test URL)\n\n` +
+        `✅ After fixing, just send your message again.`,
+        true
+      );
+    } else if (response.status === 404) {
+      addMessage('ai',
+        `❌ **Webhook not found (404)**\n\n` +
+        `The workflow is likely not **Active** yet.\n\n` +
+        `In n8n, flip the **Active** toggle (top-right, should turn green) and try again.`,
+        true
+      );
+    } else if (!response.ok) {
+      const errText = await response.text().catch(() => response.statusText);
+      addMessage('ai', `❌ **HTTP ${response.status}:** ${errText}`, true);
+    } else {
+      try {
+        const data = await response.json();
+        addMessage('ai', extractReply(data));
+      } catch (_) {
+        const raw = await response.text().catch(() => '');
+        addMessage('ai', raw || '(empty response from agent)');
+      }
+    }
+
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+
+  function extractReply(data) {
+    if (!data) return '(empty response from agent)';
+    if (Array.isArray(data)) {
+      const f = data[0];
+      return f?.output || f?.text || f?.message || f?.response || f?.answer || JSON.stringify(f, null, 2);
+    }
+    return data.output || data.text || data.message || data.response || data.answer || JSON.stringify(data, null, 2);
+  }
+
+  function clearChat() {
+    document.getElementById('messages').innerHTML = `
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">📋</div>
+        <div>
+          <h2>Ask me anything about your<br><em>HR Policies</em></h2>
+          <p>Connected to your live HR policy database via n8n. Instant answers on leave, conduct, attendance, and more.</p>
+        </div>
+        <div class="welcome-chips">
+          <div class="chip" onclick="sendQuick('What is the annual leave entitlement?')">Annual Leave?</div>
+          <div class="chip" onclick="sendQuick('What is the dress code policy?')">Dress Code?</div>
+          <div class="chip" onclick="sendQuick('How does the bonus policy work?')">Bonus Policy?</div>
+          <div class="chip" onclick="sendQuick('What are the WFH rules?')">WFH Rules?</div>
+          <div class="chip" onclick="sendQuick('What is the sick leave policy?')">Sick Leave?</div>
+        </div>
+      </div>`;
+  }
+</script>
+</body>
+</html>
